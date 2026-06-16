@@ -1,0 +1,6 @@
+uploads/**
+!uploads/.gitkeep
+*.db
+backend/.venv/
+frontend/node_modules/
+frontend/dist/
