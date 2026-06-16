@@ -27,6 +27,7 @@ const existingImageFilename = ref(null)
 const loading = ref(false)
 const saving = ref(false)
 const error = ref(null)
+const nameError = ref(false)
 
 function onImageSelected(event) {
   const file = event.target.files?.[0]
@@ -79,9 +80,11 @@ async function loadRock() {
 async function handleSubmit() {
   if (!name.value.trim()) {
     error.value = 'Name is required.'
+    nameError.value = true
     return
   }
 
+  nameError.value = false
   saving.value = true
   error.value = null
   try {
@@ -111,61 +114,145 @@ onUnmounted(() => {
 
 <template>
   <div>
-    <h1>{{ isEdit ? 'Edit Rock' : 'Add Rock' }}</h1>
+    <h1 class="mb-8 text-3xl font-bold text-gray-900">
+      {{ isEdit ? 'Edit Rock' : 'Add Rock' }}
+    </h1>
 
-    <p v-if="loading">Loading...</p>
-    <p v-else-if="error">{{ error }}</p>
+    <p v-if="loading" class="text-gray-600">Loading...</p>
 
-    <form v-else @submit.prevent="handleSubmit">
-      <div>
-        <label for="name">Name *</label>
-        <input id="name" v-model="name" type="text" required />
-      </div>
+    <form
+      v-else
+      class="overflow-hidden rounded-lg border-2 border-gray-300 bg-white shadow-lg"
+      @submit.prevent="handleSubmit"
+    >
+      <p
+        v-if="error"
+        class="border-b border-red-200 bg-red-50 px-6 py-3 text-sm text-red-700"
+      >
+        {{ error }}
+      </p>
 
-      <div>
-        <label for="description">Description</label>
-        <textarea id="description" v-model="description" rows="4" />
-      </div>
-
-      <div>
-        <label for="chemical-composition">Chemical composition</label>
-        <input id="chemical-composition" v-model="chemicalComposition" type="text" />
-      </div>
-
-      <div>
-        <label for="image">Image</label>
-        <input id="image" type="file" accept="image/jpeg,image/png,image/webp" @change="onImageSelected" />
-        <img
-          v-if="previewUrl"
-          :src="previewUrl"
-          alt="Selected image preview"
-        />
-        <img
-          v-else-if="existingImageFilename"
-          :src="uploadUrl(existingImageFilename)"
-          :alt="name || 'Rock image'"
-        />
-      </div>
-
-      <div>
-        <button
-          type="button"
-          disabled
-          title="ML identification coming soon"
+      <div class="flex flex-col lg:flex-row">
+        <div
+          class="shrink-0 border-b border-gray-200 bg-gray-50 p-6 lg:w-80 lg:border-r lg:border-b-0 xl:w-96"
         >
-          Identify Rock
-        </button>
-      </div>
+          <label
+            for="image"
+            class="mb-2 block text-sm font-semibold tracking-wide text-gray-500 uppercase"
+          >
+            Image
+          </label>
+          <input
+            id="image"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            class="mb-4 block w-full text-sm text-gray-600 file:mr-4 file:cursor-pointer file:rounded-md file:border-0 file:bg-gray-800 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-gray-700"
+            @change="onImageSelected"
+          />
+          <img
+            v-if="previewUrl"
+            :src="previewUrl"
+            alt="Selected image preview"
+            class="h-48 w-full rounded-md border border-gray-200 object-cover"
+          />
+          <img
+            v-else-if="existingImageFilename"
+            :src="uploadUrl(existingImageFilename)"
+            :alt="name || 'Rock image'"
+            class="h-48 w-full rounded-md border border-gray-200 object-cover"
+          />
+          <p
+            v-else
+            class="flex h-48 w-full items-center justify-center rounded-md border border-dashed border-gray-300 bg-white text-sm text-gray-500"
+          >
+            No image selected
+          </p>
+          <button
+            type="button"
+            disabled
+            title="ML identification coming soon"
+            class="mt-4 cursor-not-allowed rounded-md border-2 border-gray-200 bg-gray-100 px-4 py-2 text-sm font-medium text-gray-400"
+          >
+            Identify Rock
+          </button>
+        </div>
 
-      <div v-if="identifiedClass">
-        <p>Identified class: {{ identifiedClass }}</p>
-      </div>
+        <div class="flex flex-1 flex-col gap-5 p-6 md:p-8">
+          <div>
+            <label
+              for="name"
+              class="mb-1 block text-sm font-semibold tracking-wide text-gray-500 uppercase"
+            >
+              Name <span class="text-red-600">*</span>
+            </label>
+            <input
+              id="name"
+              v-model="name"
+              type="text"
+              required
+              class="w-full rounded-md border px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2"
+              :class="
+                nameError
+                  ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
+                  : 'border-gray-300 focus:border-gray-500 focus:ring-gray-300'
+              "
+              @input="nameError = false"
+            />
+          </div>
 
-      <div>
-        <button type="submit" :disabled="saving">
-          {{ saving ? 'Saving...' : isEdit ? 'Save Changes' : 'Create Rock' }}
-        </button>
-        <router-link :to="isEdit ? `/rocks/${id}` : '/'">Cancel</router-link>
+          <div>
+            <label
+              for="description"
+              class="mb-1 block text-sm font-semibold tracking-wide text-gray-500 uppercase"
+            >
+              Description
+            </label>
+            <textarea
+              id="description"
+              v-model="description"
+              rows="4"
+              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300"
+            />
+          </div>
+
+          <div>
+            <label
+              for="chemical-composition"
+              class="mb-1 block text-sm font-semibold tracking-wide text-gray-500 uppercase"
+            >
+              Chemical composition
+            </label>
+            <input
+              id="chemical-composition"
+              v-model="chemicalComposition"
+              type="text"
+              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300"
+            />
+          </div>
+
+          <p
+            v-if="identifiedClass"
+            class="rounded-md border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700"
+          >
+            Identified class: {{ identifiedClass }}
+          </p>
+
+          <div class="mt-2 flex flex-wrap gap-3">
+            <button
+              type="submit"
+              :disabled="saving"
+              class="rounded-md bg-gray-800 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {{ saving ? 'Saving...' : isEdit ? 'Save Changes' : 'Create Rock' }}
+            </button>
+            <router-link
+              :to="isEdit ? `/rocks/${id}` : '/'"
+              class="rounded-md border-2 border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50"
+            >
+              Cancel
+            </router-link>
+          </div>
+        </div>
       </div>
     </form>
   </div>

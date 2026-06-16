@@ -65,14 +65,19 @@ onBeforeMount(fetchRocks)
 
 <template>
   <div>
-    <div>
+    <div class="mb-6 flex flex-wrap items-center gap-3">
       <input
         v-model="search"
         type="search"
         placeholder="Search rocks..."
         aria-label="Search rocks"
+        class="min-w-48 flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300"
       />
-      <select v-model="sortOption" aria-label="Sort rocks">
+      <select
+        v-model="sortOption"
+        aria-label="Sort rocks"
+        class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300"
+      >
         <option
           v-for="(option, key) in SORT_OPTIONS"
           :key="key"
@@ -81,7 +86,12 @@ onBeforeMount(fetchRocks)
           {{ option.label }}
         </option>
       </select>
-      <router-link to="/rocks/new">Add New</router-link>
+      <router-link
+        to="/rocks/new"
+        class="rounded-md bg-gray-800 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-gray-700"
+      >
+        Add New
+      </router-link>
     </div>
 
     <p v-if="loading">Loading...</p>
@@ -91,16 +101,23 @@ onBeforeMount(fetchRocks)
       <p>No rocks found.</p>
     </div>
 
-    <div v-else>
-      <article v-for="rock in rocks" :key="rock.id">
-        <router-link :to="`/rocks/${rock.id}`">
+    <div v-else class="flex flex-row flex-wrap gap-4 mt-8 mx-auto">
+      <article
+        v-for="rock in rocks"
+        :key="rock.id"
+        class="w-48 cursor-pointer overflow-hidden rounded-md border-2 border-gray-300 shadow-md transition-transform duration-200 ease-out hover:scale-105 hover:shadow-lg"
+      >
+        <router-link :to="`/rocks/${rock.id}`" class="block">
           <img
             v-if="rock.image_filename"
             :src="uploadUrl(rock.image_filename)"
             :alt="rock.name"
+            class="h-48 w-48 object-cover"
           />
-          <p v-else>No image available</p>
-          <h2>{{ rock.name }}</h2>
+          <p v-else class="flex h-48 w-48 items-center justify-center bg-gray-100 text-sm text-gray-500">
+            No image available
+          </p>
+          <h2 class="p-3 text-lg font-semibold text-gray-800">{{ rock.name }}</h2>
         </router-link>
       </article>
     </div>

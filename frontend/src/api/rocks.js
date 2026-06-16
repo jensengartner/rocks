@@ -50,7 +50,7 @@ export function deleteRock(id) {
   }).then(handleResponse)
 }
 
-// TODO: Wire up when ML identify service is implemented (Phase 2).
+//TODO: wire up when ML identify service is implemented
 export function identifyRock(formData) {
   return fetch(`${API_BASE}/rocks/identify`, {
     method: 'POST',
