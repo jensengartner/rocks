@@ -4,3 +4,12 @@ uploads/**
 backend/.venv/
 frontend/node_modules/
 frontend/dist/
+
+# Crystal image datasets (large; keep local only)
+crystal_dataset/
+crystal_collection/
+crystals/
+
+# Python
+__pycache__/
+*.pyc
